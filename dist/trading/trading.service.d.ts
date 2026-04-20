@@ -1,0 +1,31 @@
+import { Queue } from 'bullmq';
+import { DataSource, Repository } from 'typeorm';
+import { BinanceService } from '../binance/binance.service';
+import { SupportedAsset } from '../common/constants/assets';
+import { BackpressureService } from '../infra/backpressure.service';
+import { TradeRequest } from '../entities/trade-request.entity';
+import { LedgerService } from '../ledger/ledger.service';
+export declare class TradingService {
+    private readonly dataSource;
+    private readonly binanceService;
+    private readonly ledgerService;
+    private readonly backpressureService;
+    private readonly tradeRequestRepository;
+    private readonly tradesQueue;
+    private readonly logger;
+    private readonly processingTimeoutMs;
+    constructor(dataSource: DataSource, binanceService: BinanceService, ledgerService: LedgerService, backpressureService: BackpressureService, tradeRequestRepository: Repository<TradeRequest>, tradesQueue: Queue);
+    buy(userId: number, baseAsset: SupportedAsset, quoteAsset: SupportedAsset, quoteAmount: string, clientRequestId?: string): Promise<TradeRequest>;
+    sell(userId: number, baseAsset: SupportedAsset, quoteAsset: SupportedAsset, baseAmount: string, clientRequestId?: string): Promise<TradeRequest>;
+    convert(userId: number, fromAsset: SupportedAsset, toAsset: SupportedAsset, fromAmount: string, clientRequestId?: string): Promise<TradeRequest>;
+    listForUser(userId: number): Promise<TradeRequest[]>;
+    executeTradeRequest(tradeRequestId: string): Promise<TradeRequest>;
+    private reserveTrade;
+    private executeRoute;
+    private executeDirectTrade;
+    private executeBridgeTrade;
+    private placeOrRecoverOrder;
+    private settleTrade;
+    private handleTradeFailure;
+    private markTradeReconciling;
+}
